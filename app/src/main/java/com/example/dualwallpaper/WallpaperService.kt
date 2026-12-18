@@ -199,10 +199,15 @@ class WallpaperService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel("wp", "Wallpaper changer", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(
+                "wp2",
+                "Sadiya’s Wallpaper Changer",
+                NotificationManager.IMPORTANCE_LOW
+            )
         )
-        val n = Notification.Builder(this, "wp")
-            .setContentTitle("Dual Wallpaper is running")
+        val n = Notification.Builder(this, "wp2")
+            .setContentTitle("Sadiya’s Wallpaper Changer")
+            .setContentText("চালু আছে, স্ক্রিন অফ হলে ছবি বদলাবে")
             .setSmallIcon(android.R.drawable.ic_menu_gallery)
             .build()
         startForeground(1, n)
