@@ -145,15 +145,17 @@ class MainActivity : Activity() {
         header.orientation = LinearLayout.HORIZONTAL
         header.gravity = Gravity.CENTER_VERTICAL
         val logo = TextView(this)
-        logo.text = "🖼"
-        logo.textSize = 26f
+        logo.text = "S"
+        logo.textSize = 30f
+        logo.setTextColor(Color.WHITE)
+        logo.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC))
         logo.gravity = Gravity.CENTER
         logo.background = bg(cPrimary, 16)
         header.addView(logo, LinearLayout.LayoutParams(dp(52), dp(52)))
         val titleCol = LinearLayout(this)
         titleCol.orientation = LinearLayout.VERTICAL
-        titleCol.addView(tv("Dual Wallpaper", 24f, cText, true))
-        titleCol.addView(tv("Lock ও Home screen-এ আলাদা ছবি", 13f, cSub))
+        titleCol.addView(tv("Sadiya’s Wallpaper Changer", 20f, cText, true))
+        titleCol.addView(tv("Created by Sadiya", 13f, cSub))
         val titleLp = LinearLayout.LayoutParams(0, wrap, 1f)
         titleLp.leftMargin = dp(14)
         header.addView(titleCol, titleLp)
@@ -201,11 +203,17 @@ class MainActivity : Activity() {
         row(root, "⚙", "#ECECEC", "অ্যাপের ব্যাকগ্রাউন্ড অনুমতি",
             "Battery → Unrestricted করে দাও") { openAppInfo() }
 
+        val credit = tv("Created by Sadiya ♥", 14f, cPrimary, true)
+        credit.gravity = Gravity.CENTER
+        val creditLp = LinearLayout.LayoutParams(match, wrap)
+        creditLp.topMargin = dp(28)
+        root.addView(credit, creditLp)
+
         val foot = tv("সম্পূর্ণ অফলাইন  ·  কোনো বিজ্ঞাপন নেই  ·  ইন্টারনেট অনুমতি নেই",
             12f, cSub)
         foot.gravity = Gravity.CENTER
         val footLp = LinearLayout.LayoutParams(match, wrap)
-        footLp.topMargin = dp(28)
+        footLp.topMargin = dp(6)
         root.addView(foot, footLp)
 
         val scroll = ScrollView(this)
