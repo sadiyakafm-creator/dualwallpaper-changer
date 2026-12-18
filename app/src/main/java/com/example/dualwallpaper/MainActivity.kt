@@ -2,6 +2,7 @@ package com.example.dualwallpaper
 
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -19,12 +20,14 @@ import androidx.documentfile.provider.DocumentFile
 
 class MainActivity : Activity() {
 
-    private val cBg = Color.parseColor("#F4F1FA")
     private val cPrimary = Color.parseColor("#6C4DF6")
-    private val cText = Color.parseColor("#1C1B22")
-    private val cSub = Color.parseColor("#6B6878")
-    private val cGreen = Color.parseColor("#2E9E5B")
-    private val cOrange = Color.parseColor("#D97A00")
+    private var night = false
+    private var cBg = 0
+    private var cCard = 0
+    private var cText = 0
+    private var cSub = 0
+    private var cGreen = 0
+    private var cOrange = 0
 
     private val match = LinearLayout.LayoutParams.MATCH_PARENT
     private val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
@@ -37,6 +40,26 @@ class MainActivity : Activity() {
     private fun prefs() = getSharedPreferences("cfg", MODE_PRIVATE)
 
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    private fun initColors() {
+        night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        if (night) {
+            cBg = Color.parseColor("#121016")
+            cCard = Color.parseColor("#1F1C27")
+            cText = Color.parseColor("#ECE9F5")
+            cSub = Color.parseColor("#A39FB5")
+            cGreen = Color.parseColor("#4CC38A")
+            cOrange = Color.parseColor("#FFB04D")
+        } else {
+            cBg = Color.parseColor("#F4F1FA")
+            cCard = Color.WHITE
+            cText = Color.parseColor("#1C1B22")
+            cSub = Color.parseColor("#6B6878")
+            cGreen = Color.parseColor("#2E9E5B")
+            cOrange = Color.parseColor("#D97A00")
+        }
+    }
 
     private fun bg(color: Int, radius: Int): GradientDrawable {
         val d = GradientDrawable()
@@ -72,17 +95,20 @@ class MainActivity : Activity() {
         val card = LinearLayout(this)
         card.orientation = LinearLayout.HORIZONTAL
         card.gravity = Gravity.CENTER_VERTICAL
-        card.background = bg(Color.WHITE, 18)
+        card.background = bg(cCard, 18)
         card.setPadding(dp(14), dp(14), dp(14), dp(14))
         card.elevation = dp(2).toFloat()
         card.isClickable = true
         card.setOnClickListener { onClick() }
 
+        val tc = Color.parseColor(tint)
+        val tintColor = if (night)
+            Color.argb(80, Color.red(tc), Color.green(tc), Color.blue(tc)) else tc
         val badge = TextView(this)
         badge.text = icon
         badge.textSize = 22f
         badge.gravity = Gravity.CENTER
-        badge.background = bg(Color.parseColor(tint), 14)
+        badge.background = bg(tintColor, 14)
         card.addView(badge, LinearLayout.LayoutParams(dp(48), dp(48)))
 
         val col = LinearLayout(this)
@@ -104,9 +130,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initColors()
         window.statusBarColor = cBg
         window.navigationBarColor = cBg
-        window.decorView.systemUiVisibility =
+        window.decorView.systemUiVisibility = if (night) 0 else
             View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = LinearLayout(this)
@@ -283,7 +310,13 @@ class MainActivity : Activity() {
             contentResolver.takePersistableUriPermission(
                 uri, Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
-            prefs().edit().putString("tree", uri.toString()).apply()
+            prefs().edit()
+                .putString("tree", uri.toString())
+                .putBoolean("ready", false)
+                .remove("last_lock")
+                .remove("last_home")
+                .apply()
+            WallpaperChanger.prepareAsync(applicationContext)
             refresh()
         }
     }
