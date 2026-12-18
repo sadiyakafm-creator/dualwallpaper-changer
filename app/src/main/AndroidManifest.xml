@@ -10,7 +10,7 @@
     <application
         android:allowBackup="false"
         android:icon="@drawable/ic_launcher"
-        android:label="Dual Wallpaper"
+        android:label="Sadiya’s Wallpaper Changer"
         android:theme="@style/AppTheme">
 
         <activity
